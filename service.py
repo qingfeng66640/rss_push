@@ -320,10 +320,29 @@ class RssService(BaseService):
             检查间隔（秒）
         """
         cfg = self._get_config()
-        interval = source.get("check_interval", 300)
-        if not isinstance(interval, (int, float)):
-            interval = 300
-        return max(int(interval), cfg.general.default_check_interval)
+        interval = source.get("check_interval")
+        if isinstance(interval, (int, float)) and int(interval) >= 60:
+            return int(interval)
+        return int(cfg.general.default_check_interval)
+
+    def _should_check_source(self, source: dict[str, Any], now_ts: float) -> bool:
+        """判断 RSS 源是否到达本次检查时间。
+
+        Args:
+            source: 源数据字典
+            now_ts: 当前时间戳
+
+        Returns:
+            是否需要检查该源
+        """
+        name = source.get("name", "")
+        state = self._source_state.get(name, {})
+        last_check = state.get("last_check", 0)
+        if not isinstance(last_check, (int, float)) or last_check <= 0:
+            return True
+
+        interval = self._get_effective_interval(source)
+        return now_ts - float(last_check) >= interval
 
     async def add_source(self, name: str, url: str) -> tuple[bool, str]:
         """添加 RSS 源到配置。
@@ -557,7 +576,7 @@ class RssService(BaseService):
             return []
 
     async def check_all_sources(self) -> dict[str, list[dict[str, Any]]]:
-        """检查所有启用的源。
+        """检查所有启用且到达检查时间的源。
 
         Returns:
             {source_name: [new_items]} 映射
@@ -565,18 +584,29 @@ class RssService(BaseService):
         async with _lock:
             sources = self._get_enabled_sources()
             results: dict[str, list[dict[str, Any]]] = {}
+            now_ts = _now()
+            checked_count = 0
 
             for source in sources:
+                name = source.get("name", "?")
+                if not self._should_check_source(source, now_ts):
+                    interval = self._get_effective_interval(source)
+                    last_check = self._source_state.get(name, {}).get("last_check", 0)
+                    remaining = max(0, int(interval - (now_ts - float(last_check))))
+                    logger.debug(f"源 [{name}] 未到检查时间，跳过（剩余约 {remaining}s）")
+                    continue
+
+                checked_count += 1
                 items = await self.check_source(source)
                 if items:
                     results[source["name"]] = items
 
             # 首次预热：只记录新 GUID，不返回新条目
-            if self._premark_needed:
+            if self._premark_needed and checked_count > 0:
                 self._premark_needed = False
                 await storage_api.save_json(_STORE_NAME, _PREMARK_KEY, True)
                 logger.info(
-                    f"首次预热完成，已记录所有源的现有 GUID，共检查 {len(sources)} 个源"
+                    f"首次预热完成，已记录到期源的现有 GUID，共检查 {checked_count} 个源"
                 )
                 return {}
 
