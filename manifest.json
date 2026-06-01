@@ -1,33 +1,40 @@
 {
-  "name": "rss_push",
-  "version": "1.0.0",
-  "description": "RSS 订阅推送插件，支持多源管理、定时推送、实时推送、关键词过滤",
-  "author": "qf",
-  "categories": ["information"],
-  "tags": ["rss", "订阅", "推送", "资讯"],
-  "dependencies": {
-    "plugins": [],
-    "components": []
-  },
-  "include": [
-    {
-      "component_type": "service",
-      "component_name": "rss_service",
-      "dependencies": [],
-      "enabled": true
+    "name": "rss_push",
+    "version": "1.0.1",
+    "description": "RSS 订阅推送插件，支持多源管理、定时推送、实时推送、关键词过滤",
+    "author": "qf",
+    "categories": [
+        "information"
+    ],
+    "tags": [
+        "rss",
+        "订阅",
+        "推送",
+        "资讯"
+    ],
+    "dependencies": {
+        "plugins": [],
+        "components": []
     },
-    {
-      "component_type": "command",
-      "component_name": "rss",
-      "dependencies": [],
-      "enabled": true
-    }
-  ],
-  "entry_point": "plugin.py",
-  "min_core_version": "1.0.0",
-  "python_dependencies": [
-    "feedparser",
-    "aiohttp"
-  ],
-  "dependencies_required": true
+    "include": [
+        {
+            "component_type": "service",
+            "component_name": "rss_service",
+            "dependencies": [],
+            "enabled": true
+        },
+        {
+            "component_type": "command",
+            "component_name": "rss",
+            "dependencies": [],
+            "enabled": true
+        }
+    ],
+    "entry_point": "plugin.py",
+    "min_core_version": "1.0.0",
+    "python_dependencies": [
+        "feedparser",
+        "aiohttp"
+    ],
+    "dependencies_required": true
 }

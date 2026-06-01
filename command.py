@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import cast
 
+from src.app.plugin_system.api import send_api
 from src.app.plugin_system.api.service_api import get_service
 from src.app.plugin_system.api.log_api import get_logger
 from src.app.plugin_system.base import BaseCommand, cmd_route
@@ -52,6 +53,18 @@ class RssCommand(BaseCommand):
     command_description: str = "管理 RSS 订阅源：添加、删除、启用、设置推送模式"
     command_prefix: str = "/"
 
+    async def _reply(self, text: str) -> tuple[bool, str]:
+        """向当前聊天流发送命令回复。
+
+        Args:
+            text: 回复文本
+
+        Returns:
+            命令执行结果
+        """
+        await send_api.send_text(text, stream_id=self.stream_id)
+        return True, "已发送"
+
     def _get_service(self) -> RssService | None:
         """获取 RssService 实例。
 
@@ -68,7 +81,7 @@ class RssCommand(BaseCommand):
     @cmd_route()
     async def handle_root(self) -> tuple[bool, str]:
         """显示 /rss 帮助。"""
-        return True, _HELP
+        return await self._reply(_HELP)
 
     # ── list ────────────────────────────────────────────────────────────────
 
@@ -79,10 +92,11 @@ class RssCommand(BaseCommand):
         if svc is None:
             return False, "RSS 服务不可用"
 
+        await svc.initialize()
         statuses = await svc.get_source_status()
 
         if not statuses:
-            return True, "暂无 RSS 源。使用 /rss add <name> <url> 添加。"
+            return await self._reply("暂无 RSS 源。使用 /rss add <name> <url> 添加。")
 
         lines = ["📡 RSS 源列表", "=" * 30]
 
@@ -90,22 +104,14 @@ class RssCommand(BaseCommand):
             status_icon = "✅" if s["enabled"] else "⏸️"
             last_check = s["last_check_str"]
             error_hint = f" ⚠️ {s['last_error']}" if s.get("last_error") else ""
-            title_hint = (
-                f"\n    最新: {s['last_item_title']}"
-                if s.get("last_item_title")
-                else ""
-            )
-
             lines.append(
                 f"\n{status_icon} {s['name']}"
-                f"\n  URL: {s['url']}"
-                f"\n  代理: {'已配置' if s.get('proxy') else '直连'}"
                 f"\n  模式: {s['push_mode_label']} | 间隔: {s['check_interval']}s"
+                f"\n  代理: {'已配置' if s.get('proxy') else '直连'}"
                 f"\n  检查: {last_check}{error_hint}"
-                f"{title_hint}"
             )
 
-        return True, "\n".join(lines)
+        return await self._reply("\n".join(lines))
 
     # ── add ─────────────────────────────────────────────────────────────────
 
@@ -265,4 +271,4 @@ class RssCommand(BaseCommand):
     @cmd_route("help")
     async def handle_help(self) -> tuple[bool, str]:
         """显示帮助。"""
-        return True, _HELP
+        return await self._reply(_HELP)
