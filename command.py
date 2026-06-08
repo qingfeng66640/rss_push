@@ -62,7 +62,9 @@ class RssCommand(BaseCommand):
         Returns:
             命令执行结果
         """
-        await send_api.send_text(text, stream_id=self.stream_id)
+        success = await send_api.send_text(text, stream_id=self.stream_id)
+        if not success:
+            return False, "发送失败，请检查当前聊天流是否已迁移到可用的适配器平台"
         return True, "已发送"
 
     def _get_service(self) -> RssService | None:

@@ -34,7 +34,7 @@ class RssPlugin(BasePlugin):
 
     plugin_name: str = "rss_push"
     plugin_description: str = "RSS 订阅推送，多源管理、定时/实时/关键词三种推送模式"
-    plugin_version: str = "1.0.0"
+    plugin_version: str = "1.0.3"
 
     configs: list[type] = [RssPluginConfig]
     dependent_components: list[str] = []

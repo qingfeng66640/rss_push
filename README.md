@@ -255,6 +255,12 @@ stream_id = "qq_user_789"
 enabled = true
 ```
 
+## Neo-MoFox 1.2.0-rc 兼容说明
+
+- 本插件只注册 `service` 和 `command` 组件，不包含 `action` 或 `agent` 组件，因此不需要声明 `associated_types`。
+- 本插件不直接依赖 `napcat` 或 `onebot` 适配器名称，推送目标仍使用聊天流 `stream_id`。
+- 升级到 Neo-MoFox 1.2.0-rc 后，请确认原有推送目标对应的聊天流已经迁移到新的 OneBot adapter；如推送失败，可在目标聊天中重新执行 `/rss subscribe` 生成新的推送目标。
+
 ## 常见问题
 
 **Q: 如何确认插件正常运行？**

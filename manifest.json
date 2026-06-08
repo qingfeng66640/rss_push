@@ -1,6 +1,6 @@
 {
     "name": "rss_push",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "RSS 订阅推送插件，支持多源管理、定时推送、实时推送、关键词过滤",
     "author": "qf",
     "categories": [

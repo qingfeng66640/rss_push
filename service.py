@@ -1017,7 +1017,7 @@ class RssService(BaseService):
             if text is None:
                 item = items[0]
                 text = self._format_single_item(source_name, item, mode_label)
-            await send_api.send_text(text, stream_id=stream_id)
+            await self._send_text_to_target(text, stream_id, source_name)
         else:
             text = await self._generate_push_text_with_retry(
                 source_name,
@@ -1030,15 +1030,45 @@ class RssService(BaseService):
                     f"共 {len(items)} 条更新\n"
                     f"{'-' * 20}"
                 )
-                await send_api.send_text(header, stream_id=stream_id)
+                if not await self._send_text_to_target(header, stream_id, source_name):
+                    return
 
                 for item in items:
                     item_text = self._format_item(item)
-                    await send_api.send_text(item_text, stream_id=stream_id)
+                    if not await self._send_text_to_target(
+                        item_text,
+                        stream_id,
+                        source_name,
+                    ):
+                        return
                     await asyncio.sleep(0.5)
                 return
 
-            await send_api.send_text(text, stream_id=stream_id)
+            await self._send_text_to_target(text, stream_id, source_name)
+
+    async def _send_text_to_target(
+        self,
+        text: str,
+        stream_id: str,
+        source_name: str,
+    ) -> bool:
+        """向推送目标发送文本并记录失败原因。
+
+        Args:
+            text: 消息文本
+            stream_id: 目标流 ID
+            source_name: RSS 源名称
+
+        Returns:
+            是否发送成功
+        """
+        success = await send_api.send_text(text, stream_id=stream_id)
+        if not success:
+            logger.error(
+                f"RSS 推送发送失败: source={source_name}, stream_id={stream_id}。"
+                "请检查聊天流平台是否已迁移到当前可用的适配器。"
+            )
+        return success
 
     def _format_single_item(
         self,
