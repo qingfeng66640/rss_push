@@ -188,6 +188,18 @@ class RssPluginConfig(BaseConfig):
         如果某个源在 [[sources]] 中设置了同名字段，会覆盖全局值。
         """
 
+        enabled: bool = Field(
+            default=True,
+            description=(
+                "插件启用开关。\n"
+                "设为 false 后插件不会注册任何组件，\n"
+                "定时检查任务也不会启动，相当于完全停用插件。\n"
+                "修改后需要重启机器人或重新加载插件才能生效。"
+            ),
+            label="启用插件",
+            input_type="switch",
+        )
+
         default_push_mode: PushMode = Field(
             default=PushMode.SCHEDULED_BATCH,
             description=(

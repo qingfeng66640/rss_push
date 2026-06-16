@@ -201,10 +201,10 @@ class RssService(BaseService):
         """
         # 字段渲染顺序（保证确定性输出）
         field_order = [
-            "default_push_mode", "default_check_interval", "max_items_per_push",
+            "enabled", "default_push_mode", "default_check_interval", "max_items_per_push",
             "fetch_retry_count", "fetch_retry_interval",
             "chatter_retry_count", "chatter_retry_interval",
-            "name", "url", "proxy", "enabled", "push_mode", "check_interval", "keywords",
+            "name", "url", "proxy", "push_mode", "check_interval", "keywords",
             "stream_id",
         ]
 

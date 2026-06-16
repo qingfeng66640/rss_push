@@ -34,7 +34,7 @@ class RssPlugin(BasePlugin):
 
     plugin_name: str = "rss_push"
     plugin_description: str = "RSS 订阅推送，多源管理、定时/实时/关键词三种推送模式"
-    plugin_version: str = "1.0.3"
+    plugin_version: str = "1.1.0"
 
     configs: list[type] = [RssPluginConfig]
     dependent_components: list[str] = []
@@ -55,16 +55,33 @@ class RssPlugin(BasePlugin):
         Returns:
             组件类列表
         """
+        if not self._is_enabled():
+            return []
         return [
             RssService,
             RssCommand,
         ]
+
+    def _is_enabled(self) -> bool:
+        """检查插件是否启用。
+
+        Returns:
+            是否启用
+        """
+        cfg = self.config
+        if isinstance(cfg, RssPluginConfig):
+            return cfg.general.enabled
+        return True
 
     async def on_plugin_loaded(self) -> None:
         """插件加载完成后的初始化。
 
         初始化 RSS 服务并注册定时检查任务。
         """
+        if not self._is_enabled():
+            logger.info("RSS 插件已被配置为禁用，跳过初始化和定时任务注册")
+            return
+
         # 初始化服务状态
         from src.app.plugin_system.api.service_api import get_service
 
